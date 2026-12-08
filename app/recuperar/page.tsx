@@ -9,7 +9,7 @@ let recoveryContext:{client:SupabaseClient;isRecovery:boolean;callbackError:bool
 function getRecoveryContext(url:string,key:string){
  if(recoveryContext)return recoveryContext;
  const params=new URLSearchParams(window.location.hash.slice(1));
- recoveryContext={client:createClient(url,key,{auth:{flowType:'implicit',persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}}),isRecovery:params.get('type')==='recovery'&&!!params.get('access_token')&&!!params.get('refresh_token'),callbackError:params.has('error')||params.has('error_code')};
+ recoveryContext={client:createClient(url,key,{auth:{flowType:'implicit',persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}}),isRecovery:['recovery','invite'].includes(params.get('type')||'')&&!!params.get('access_token')&&!!params.get('refresh_token'),callbackError:params.has('error')||params.has('error_code')};
  return recoveryContext;
 }
 

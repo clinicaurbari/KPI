@@ -61,8 +61,9 @@ Deno.serve(async (req) => {
     }
 
     const redirectTo = Deno.env.get('INVITE_REDIRECT_URL');
+    if (!redirectTo) return json({ error: 'El servicio de invitaciones no tiene configurada la dirección de activación.' }, 500);
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { nombre }, ...(redirectTo ? { redirectTo } : {}),
+      data: { nombre }, redirectTo,
     });
     if (inviteError || !invited.user) return json({ error: inviteError?.message ?? 'No se pudo enviar la invitación.' }, 400);
 
@@ -82,5 +83,3 @@ Deno.serve(async (req) => {
     return json({ error: 'No se pudo completar la invitación.' }, 500);
   }
 });
-
-
