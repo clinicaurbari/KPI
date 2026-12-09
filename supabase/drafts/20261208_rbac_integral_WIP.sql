@@ -56,7 +56,8 @@ create or replace function public.tiene_permiso(p_recurso text,p_accion text) re
 language sql stable security definer set search_path=public,pg_temp as $$
  select exists(select 1 from public.usuarios u join public.perfiles_acceso p on p.id=u.perfil_id
  join public.perfil_permisos pp on pp.perfil_id=p.id
- where u.id=auth.uid() and u.activo and p.activo and pp.recurso=p_recurso and pp.accion=p_accion)
+ where u.id=auth.uid() and u.activo and p.activo and pp.recurso=p_recurso and pp.accion=p_accion
+ and exists(select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id' and s.user_id=u.id))
 $$;
 create or replace function public.puede_acceder_area(p_area uuid,p_registrar boolean default false) returns boolean
 language sql stable security definer set search_path=public,pg_temp as $$
