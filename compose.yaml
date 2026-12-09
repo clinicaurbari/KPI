@@ -1,0 +1,31 @@
+# Despliegue independiente. Preparar variables y base de datos antes de iniciar.
+services:
+  comite-web:
+    build: .
+    restart: unless-stopped
+    environment:
+      COMITE_BACKEND: independiente
+      COMITE_APP_URL: ${COMITE_APP_URL:?Configure la URL HTTPS del comité}
+      COMITE_DATABASE_URL: ${COMITE_DATABASE_URL:?Configure la conexión del rol limitado}
+      COMITE_AUTH_SECRET: ${COMITE_AUTH_SECRET:?Configure una clave aleatoria larga}
+    ports:
+      - "127.0.0.1:${COMITE_PORT:-3100}:3000"
+    depends_on:
+      comite-db:
+        condition: service_healthy
+  comite-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: comite
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${COMITE_POSTGRES_PASSWORD:?Configure la contraseña de PostgreSQL}
+    volumes:
+      - comite_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d comite"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  comite_postgres:
