@@ -21,10 +21,10 @@ const permisosDisponibles: [string, string, string][] = [
  ['auditoria','consultar','Consultar auditoría'],
 ];
 
-export default function AdministracionAccesos({client, puedeUsuarios, puedePerfiles, puedeAuditoria, revision, onUpdated}: {
- client: SupabaseClient; puedeUsuarios: boolean; puedePerfiles: boolean; puedeAuditoria: boolean; revision: number; onUpdated: () => void;
+export default function AdministracionAccesos({client, usuarios, puedeUsuarios, puedePerfiles, puedeAuditoria, revision, onUpdated}: {
+ client: SupabaseClient; usuarios: Usuario[]; puedeUsuarios: boolean; puedePerfiles: boolean; puedeAuditoria: boolean; revision: number; onUpdated: () => void;
 }) {
- const [perfiles,setPerfiles]=useState<Perfil[]>([]), [usuarios,setUsuarios]=useState<Usuario[]>([]);
+ const [perfiles,setPerfiles]=useState<Perfil[]>([]);
  const [areas,setAreas]=useState<Area[]>([]), [permisos,setPermisos]=useState<Permiso[]>([]);
  const [accesos,setAccesos]=useState<Acceso[]>([]), [auditoria,setAuditoria]=useState<Auditoria[]>([]);
  const [perfil,setPerfil]=useState(''), [usuario,setUsuario]=useState(''), [error,setError]=useState(''), [busy,setBusy]=useState(false);
@@ -32,11 +32,11 @@ export default function AdministracionAccesos({client, puedeUsuarios, puedePerfi
  const [nuevoNombre,setNuevoNombre]=useState(''), [nuevoGlobal,setNuevoGlobal]=useState(false), [nombrePerfil,setNombrePerfil]=useState(''), [globalPerfil,setGlobalPerfil]=useState(false), [activoPerfil,setActivoPerfil]=useState(true);
  async function cargar() {
   setError('');
-  const requests = [client.from('perfiles_acceso').select('id,nombre,activo,alcance_global').order('nombre'),client.from('usuarios').select('id,nombre,email,perfil_id,activo').order('nombre'),client.from('areas').select('id,nombre,activa').order('nombre'),client.from('perfil_permisos').select('perfil_id,recurso,accion'),client.from('usuario_acceso_area').select('usuario_id,area_id,consultar,registrar')];
+  const requests = [client.from('perfiles_acceso').select('id,nombre,activo,alcance_global').order('nombre'),client.from('areas').select('id,nombre,activa').order('nombre'),client.from('perfil_permisos').select('perfil_id,recurso,accion'),client.from('usuario_acceso_area').select('usuario_id,area_id,consultar,registrar')];
   const results=await Promise.all(requests);
   const failed=results.find(r=>r.error); if(failed?.error){setError(failed.error.message);return;}
-  setPerfiles((results[0].data||[]) as Perfil[]); setUsuarios((results[1].data||[]) as Usuario[]);
-  setAreas((results[2].data||[]) as Area[]); setPermisos((results[3].data||[]) as Permiso[]); setAccesos((results[4].data||[]) as Acceso[]);
+  setPerfiles((results[0].data||[]) as Perfil[]);
+  setAreas((results[1].data||[]) as Area[]); setPermisos((results[2].data||[]) as Permiso[]); setAccesos((results[3].data||[]) as Acceso[]);
   if(puedeAuditoria){const r=await client.from('auditoria_administrativa').select('id,actor_id,entidad,entidad_id,accion,datos_anteriores,datos_nuevos,created_at').order('created_at',{ascending:false}).limit(100); if(r.error)setError(r.error.message); else setAuditoria((r.data||[]) as Auditoria[]);}
  }
  useEffect(()=>{void cargar();},[client,puedeAuditoria,revision]);
@@ -45,7 +45,7 @@ export default function AdministracionAccesos({client, puedeUsuarios, puedePerfi
  return <div>
   {error&&<div className="error-msg" role="alert">{error}</div>}
   {puedeUsuarios&&<section className="panel"><h3>Usuarios y acceso por área</h3>
-   <label>Usuario<select value={usuario} onChange={e=>setUsuario(e.target.value)}><option value="">Seleccionar usuario</option>{usuarios.map(u=><option key={u.id} value={u.id}>{u.nombre} · {u.email}</option>)}</select></label>
+   <label>Usuario<select value={usuario} onChange={e=>{setUsuario(e.target.value);setBusy(true);void cargar().finally(()=>setBusy(false));}}><option value="">Seleccionar usuario</option>{usuarios.map(u=><option key={u.id} value={u.id}>{u.nombre} · {u.email}</option>)}</select></label>
    {seleccionado&&<><label>Perfil<select disabled={busy} value={seleccionado.perfil_id} onChange={e=>void ejecutar('cambiar_perfil_usuario',{p_usuario:usuario,p_perfil:e.target.value,p_activo:seleccionado.activo})}>{perfiles.filter(p=>p.activo).map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
    <button className="secondary" disabled={busy} onClick={()=>void ejecutar('cambiar_perfil_usuario',{p_usuario:usuario,p_perfil:seleccionado.perfil_id,p_activo:!seleccionado.activo})}>{seleccionado.activo?'Desactivar usuario':'Activar usuario'}</button>
    <button className="secondary" disabled={busy} onClick={()=>setRestablecer(true)}>Restablecer contraseña</button>
