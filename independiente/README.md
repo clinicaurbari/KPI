@@ -47,6 +47,11 @@ caracteres y `COMITE_POSTGRES_PASSWORD` mediante un mecanismo seguro de entorno.
 El proxy HTTPS debe terminar TLS y reenviar al puerto local del servicio web.
 La contraseña del administrador de PostgreSQL no es la del rol de la aplicación.
 
+Para pruebas en una red local sin HTTPS se puede habilitar explícitamente
+`COMITE_PERMITIR_HTTP_INSEGURO=si`, configurar `COMITE_APP_URL` con la URL HTTP
+exacta de acceso y `COMITE_BIND_IP` con la IP local del servidor. HTTP envía las
+contraseñas y los datos sin cifrar. Para uso permanente se recomienda HTTPS.
+
 Para un respaldo importable en DBeaver, generar un archivo PostgreSQL de formato
 personalizado desde la base independiente ya preparada y probar su restauración
 en una base vacía. Los roles PostgreSQL son globales al servidor y deben estar

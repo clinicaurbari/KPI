@@ -5,11 +5,12 @@ services:
     restart: unless-stopped
     environment:
       COMITE_BACKEND: independiente
-      COMITE_APP_URL: ${COMITE_APP_URL:?Configure la URL HTTPS del comité}
+      COMITE_APP_URL: ${COMITE_APP_URL:?Configure la URL del comité}
       COMITE_DATABASE_URL: ${COMITE_DATABASE_URL:?Configure la conexión del rol limitado}
       COMITE_AUTH_SECRET: ${COMITE_AUTH_SECRET:?Configure una clave aleatoria larga}
+      COMITE_PERMITIR_HTTP_INSEGURO: ${COMITE_PERMITIR_HTTP_INSEGURO:-no}
     ports:
-      - "127.0.0.1:${COMITE_PORT:-3100}:3000"
+      - "${COMITE_BIND_IP:-127.0.0.1}:${COMITE_PORT:-3100}:3000"
     depends_on:
       comite-db:
         condition: service_healthy

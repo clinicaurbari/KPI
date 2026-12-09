@@ -10,7 +10,8 @@ export function crearAuthIndependiente() {
  const baseURL = process.env.COMITE_APP_URL;
  if (!secret || secret.length < 32 || !baseURL) throw new Error('Falta configurar la autenticación independiente.');
  const url = new URL(baseURL);
- if (process.env.NODE_ENV === 'production' && url.protocol !== 'https:') throw new Error('La autenticación en producción requiere HTTPS.');
+ const httpPermitido = url.protocol === 'http:' && process.env.COMITE_PERMITIR_HTTP_INSEGURO === 'si';
+ if (!['http:','https:'].includes(url.protocol) || (process.env.NODE_ENV === 'production' && url.protocol !== 'https:' && !httpPermitido)) throw new Error('La autenticación requiere HTTPS o habilitar explícitamente HTTP para la red local.');
  return betterAuth({
   database: postgresIndependiente(),
   secret,
@@ -42,6 +43,6 @@ export function crearAuthIndependiente() {
     },
    },
   },
-  advanced: {useSecureCookies: process.env.NODE_ENV === 'production', database: {generateId: 'uuid'}},
+  advanced: {useSecureCookies: url.protocol === 'https:', database: {generateId: 'uuid'}},
  });
 }
