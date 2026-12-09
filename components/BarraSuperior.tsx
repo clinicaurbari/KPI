@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, CalendarDays, KeyRound, LogOut, UserRound } from 'lucide-react';
 
-type Objetivo={id:string;titulo:string;area_nombre:string;fecha_limite:string;estado:string};
+type Objetivo={responsable_id?:string|null;id:string;titulo:string;area_nombre:string;fecha_limite:string;estado:string};
+type Tarea={id:string;objetivo_id:string;titulo:string;responsable_id:string;fecha_limite:string;estado:string};
 type Area={id:string;nombre:string;activa:boolean};
 type Acceso={area_id:string;consultar:boolean;registrar:boolean};
 type Perfil={nombre:string;email:string;contrasena_temporal:boolean};
@@ -34,12 +35,14 @@ function avisosActuales(objetivos:Objetivo[],puedeValidar:boolean,contrasenaTemp
  return avisos;
 }
 
-export default function BarraSuperior({perfil,nombrePerfil,alcanceGlobal,areas,accesos,objetivos,puedeValidar,onVerObjetivo,onCambiarContrasena,onCerrarSesion}:{
- perfil:Perfil|null;nombrePerfil:string;alcanceGlobal:boolean;areas:Area[];accesos:Acceso[];objetivos:Objetivo[];puedeValidar:boolean;
+export default function BarraSuperior({perfil,nombrePerfil,alcanceGlobal,areas,accesos,objetivos,puedeValidar,tareas,usuarioId,onVerObjetivo,onCambiarContrasena,onCerrarSesion}:{
+ perfil:Perfil|null;nombrePerfil:string;alcanceGlobal:boolean;areas:Area[];accesos:Acceso[];objetivos:Objetivo[];puedeValidar:boolean;tareas:Tarea[];usuarioId:string;
  onVerObjetivo:(id:string)=>void;onCambiarContrasena:()=>void;onCerrarSesion:()=>void;
 }){
  const [panel,setPanel]=useState<'avisos'|'perfil'|null>(null),contenedor=useRef<HTMLDivElement>(null);
  const avisos=avisosActuales(objetivos,puedeValidar,!!perfil?.contrasena_temporal);
+ for(const tarea of tareas){const objetivo=objetivos.find(o=>o.id===tarea.objetivo_id);if(!objetivo||tarea.estado==='completada'||(tarea.responsable_id!==usuarioId&&!(tarea.estado==='bloqueada'&&objetivo.responsable_id===usuarioId)))continue;const [a,m,d]=tarea.fecha_limite.split('-').map(Number);const dias=Math.round((Date.UTC(a,m-1,d)-diaBolivia())/86400000);if(tarea.estado==='bloqueada')avisos.push({id:'tarea-bloqueada-'+tarea.id,tipo:'vencido',titulo:'Tarea bloqueada',detalle:tarea.titulo,objetivo});else if(dias<0)avisos.push({id:'tarea-vencida-'+tarea.id,tipo:'vencido',titulo:'Tarea vencida',detalle:tarea.titulo,objetivo});else if(dias<=3)avisos.push({id:'tarea-proxima-'+tarea.id,tipo:'proximo',titulo:dias===0?'Tarea vence hoy':`Tarea vence en ${dias} ${dias===1?'día':'días'}`,detalle:tarea.titulo,objetivo});}
+
  const misAreas=areas.filter(a=>a.activa&&(alcanceGlobal||accesos.some(x=>x.area_id===a.id&&x.consultar)));
  useEffect(()=>{
   function cerrarFuera(event:MouseEvent){if(contenedor.current&&!contenedor.current.contains(event.target as Node))setPanel(null);}
