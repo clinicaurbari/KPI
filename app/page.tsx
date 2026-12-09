@@ -57,8 +57,9 @@ export default function Home(){
  const version=++loadVersion.current;
  if(!supabase){setLoading(false);return;}
  const {data:{session:s},error:sessionError}=await supabase.auth.getSession();
- if(version!==loadVersion.current)return;setSession(s);
+ if(version!==loadVersion.current)return;
  if(sessionError){setConexion(navigator.onLine?'error':'sin_conexion');setDataError(sessionError.message);setLoading(false);return;}
+ setSession(s);
  if(!s){setProfile(null);setPermisos([]);setAccesos([]);setLoading(false);return;}
  const results=await Promise.all([
   supabase.from('usuarios').select('*').eq('id',s.user.id).single(),
