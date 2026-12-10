@@ -16,7 +16,7 @@ const permisosDisponibles: [string, string, string][] = [
  ['avances','consultar','Consultar avances'], ['avances','registrar','Registrar avances'],
  ['actas','consultar','Consultar actas'], ['actas','crear','Generar actas'],
  ['areas','consultar','Consultar áreas'], ['areas','administrar','Administrar áreas'],
- ['usuarios','consultar','Consultar usuarios'], ['usuarios','administrar','Administrar usuarios'],
+ ['usuarios','consultar','Consultar usuarios'], ['usuarios','administrar','Administrar usuarios'], ['usuarios','eliminar','Eliminar usuarios'],
  ['perfiles','consultar','Consultar perfiles'], ['perfiles','administrar','Administrar perfiles'],
  ['auditoria','consultar','Consultar auditoría'],
 ];
