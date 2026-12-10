@@ -13,6 +13,7 @@ const tablas:Record<string,{columnas:string[];insertar?:string[];actualizar?:str
  v_objetivos_metricas:{columnas:['id','titulo','descripcion','area_principal_id','prioridad','kpi_meta','meta_valor','meta_unidad','fecha_inicio','fecha_limite','porcentaje_avance','estado','fecha_finalizacion_real','creado_por','validado_por','validado_en','activo','created_at','updated_at','area_nombre','area_codigo','area_color','dias_estimados','horas_ejecutadas','dias_transcurridos','ultima_actualizacion','semaforo','desviacion_dias','eficiencia_tiempo_pct']},
  perfiles_acceso:{columnas:['id','nombre','activo','alcance_global']},
  perfil_permisos:{columnas:['perfil_id','recurso','accion']},
+ area_responsables:{columnas:['usuario_id','area_id','asignado_hasta']},
  usuario_acceso_area:{columnas:['usuario_id','area_id','consultar','registrar']},
  objetivo_areas_apoyo:{columnas:['objetivo_id','area_id']},
  tareas_objetivo:{columnas:['id','objetivo_id','titulo','descripcion','responsable_id','fecha_limite','estado','causa','plan_accion','evidencia_url']},
