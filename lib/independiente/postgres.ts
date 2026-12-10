@@ -1,14 +1,33 @@
 import 'server-only';
 import { Pool } from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
 
 let pool: Pool | undefined;
 
 /** Pool utilizado solamente por el servidor independiente. */
 export function postgresIndependiente(): Pool {
  if (process.env.COMITE_BACKEND !== 'independiente') throw new Error('El backend independiente no está activado.');
- const connectionString = process.env.COMITE_DATABASE_URL;
+ let connectionString = process.env.COMITE_DATABASE_URL;
  if (!connectionString) throw new Error('Falta configurar la conexión PostgreSQL independiente.');
- if (!pool) pool = new Pool({connectionString, max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000});
+ if (!pool) {
+  const ca = process.env.COMITE_DATABASE_CA;
+  if (process.env.VERCEL && !ca) throw new Error('Falta configurar el certificado raíz PostgreSQL para Vercel.');
+  let ssl: {ca:string;rejectUnauthorized:true}|undefined;
+  if (ca) {
+   const url = new URL(connectionString);
+   const modo = url.searchParams.get('sslmode');
+   if ((modo && modo !== 'verify-full') || ['sslcert','sslkey','sslrootcert'].some(k=>url.searchParams.has(k))) throw new Error('Configuración TLS PostgreSQL incompatible.');
+   // pg interpreta sslmode y puede sobrescribir la CA suministrada.
+   url.searchParams.delete('sslmode');
+   connectionString = url.toString();
+   ssl = {ca:ca.replace(/\\n/g,'\n'),rejectUnauthorized:true};
+  }
+  // Cada función de Vercel puede tener su propio proceso y pool. Limitarlo
+  // evita que las solicitudes paralelas agoten las conexiones PostgreSQL.
+  const max = process.env.VERCEL ? 2 : 10;
+  pool = new Pool({connectionString, ssl, max, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000});
+  if (process.env.VERCEL) attachDatabasePool(pool);
+ }
  return pool;
 }
 
