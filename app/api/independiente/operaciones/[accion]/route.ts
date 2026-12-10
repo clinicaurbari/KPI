@@ -13,6 +13,7 @@ const numero:Validador=x=>typeof x==='number'&&Number.isFinite(x);
 const modo:Validador=x=>x===null||x===undefined||['no_iniciado','en_proceso','en_riesgo','concluido_pendiente_validacion'].includes(String(x));
 // Solo operaciones explícitas; nunca se reciben nombres de tablas o SQL del navegador.
 const operaciones:Record<string,Operacion>={
+ editar_area_responsable:{sql:'select public.editar_area_responsable($1,$2,$3,$4,$5,$6) as valor',campos:{p_area:uuidValido,p_nombre:texto(200),p_codigo:texto(8),p_descripcion:opcional(texto(10000)),p_color:texto(7),p_responsable:opcional(uuidValido)}},
  tiene_permiso:{sql:'select public.tiene_permiso($1,$2) as valor',campos:{p_recurso:texto(40),p_accion:texto(40)}},
  responsables_area:{sql:'select * from public.responsables_area($1)',campos:{p_area:uuidValido},lista:true},
  historial_objetivo:{sql:'select * from public.historial_objetivo($1)',campos:{p_objetivo:uuidValido},lista:true},
