@@ -16,7 +16,7 @@ const tablas:Record<string,{columnas:string[];insertar?:string[];actualizar?:str
  area_responsables:{columnas:['usuario_id','area_id','asignado_hasta']},
  usuario_acceso_area:{columnas:['usuario_id','area_id','consultar','registrar']},
  objetivo_areas_apoyo:{columnas:['objetivo_id','area_id']},
- tareas_objetivo:{columnas:['id','objetivo_id','titulo','descripcion','responsable_id','fecha_limite','estado','causa','plan_accion','evidencia_url']},
+ tareas_objetivo:{columnas:['id','objetivo_id','titulo','descripcion','responsable_id','fecha_limite','estado','causa','plan_accion','evidencia_url','horas_ejecutadas']},
  auditoria_administrativa:{columnas:['id','actor_id','entidad','entidad_id','accion','datos_anteriores','datos_nuevos','created_at']},
  actas:{columnas:['id','titulo','fecha_reunion','periodo_desde','periodo_hasta','contenido','compromisos','generado_por','created_at'],insertar:['titulo','fecha_reunion','periodo_desde','periodo_hasta','contenido','compromisos','generado_por']},
 };
