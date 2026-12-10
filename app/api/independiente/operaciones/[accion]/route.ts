@@ -28,6 +28,7 @@ const operaciones:Record<string,Operacion>={
  crear_perfil_acceso:{sql:'select public.crear_perfil_acceso($1,$2) as valor',campos:{p_nombre:texto(200),p_global:booleano}},
  actualizar_perfil_acceso:{sql:'select public.actualizar_perfil_acceso($1,$2,$3,$4) as valor',campos:{p_perfil:uuidValido,p_nombre:texto(200),p_global:booleano,p_activo:booleano}},
  marcar_contrasena_actualizada:{sql:'select public.marcar_contrasena_actualizada() as valor',campos:{}},
+ registrar_avance_tarea:{sql:'select public.registrar_avance_tarea($1,$2,$3,$4,$5) as valor',campos:{p_tarea:uuidValido,p_estado:x=>['pendiente','en_proceso','bloqueada','completada'].includes(String(x)),p_comentario:texto(2000),p_causa:opcional(texto(10000)),p_plan:opcional(texto(10000))}},
  guardar_tarea:{sql:'select public.guardar_tarea($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as valor',campos:{p_objetivo:uuidValido,p_tarea:opcional(uuidValido),p_titulo:texto(200),p_descripcion:opcional(texto(10000)),p_responsable:uuidValido,p_fecha:fechaValida,p_estado:x=>['pendiente','en_proceso','bloqueada','completada'].includes(String(x)),p_causa:opcional(texto(10000)),p_plan:opcional(texto(10000)),p_evidencia:opcional(texto(2000))}},
 };
 export async function POST(request:NextRequest,{params}:{params:Promise<{accion:string}>}) {

@@ -62,3 +62,5 @@
 .historial-tarea-nombre{font-weight:700;color:#32516a!important}.detail-history-list .historial-cambios{list-style:none;display:grid;gap:5px;margin:8px 0 0;padding:10px 12px;background:#f5f9fc;border:1px solid #e7eff4;border-radius:8px}.detail-history-list .historial-cambios li{margin:0;padding:0;border:0;font-size:11px;color:#617b8c}.detail-history-list .historial-cambios li:before{display:none}.historial-cambios b{color:#3b5a70}
 
 .area-toggle.area-edit{background:#e8f1f7;color:#245c80;padding:4px 8px;border-radius:6px}.area-toggle.area-edit:hover{background:#d7e8f3;color:#184b6a}
+
+.tareas-row .tareas-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.tareas-row-actions .primary{padding:9px 12px}
