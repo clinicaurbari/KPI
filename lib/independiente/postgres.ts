@@ -1,6 +1,9 @@
 import 'server-only';
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 import { attachDatabasePool } from '@vercel/functions';
+
+// Las fechas de PostgreSQL no tienen zona horaria: conservar AAAA-MM-DD.
+types.setTypeParser(1082, (valor: string) => valor);
 
 let pool: Pool | undefined;
 
