@@ -15,7 +15,7 @@ const permisosDisponibles: [string, string, string][] = [
  ['objetivos','validar','Validar objetivos'], ['objetivos','reabrir','Reabrir objetivos'],
  ['avances','consultar','Consultar avances'], ['avances','registrar','Registrar avances'],
  ['actas','consultar','Consultar actas'], ['actas','crear','Generar actas'],
- ['areas','consultar','Consultar áreas'], ['areas','administrar','Administrar áreas'],
+ ['areas','consultar','Consultar áreas'], ['areas','administrar','Administrar áreas'], ['areas','eliminar','Eliminar áreas'],
  ['usuarios','consultar','Consultar usuarios'], ['usuarios','administrar','Administrar usuarios'], ['usuarios','eliminar','Eliminar usuarios'],
  ['perfiles','consultar','Consultar perfiles'], ['perfiles','administrar','Administrar perfiles'],
  ['auditoria','consultar','Consultar auditoría'],
@@ -37,7 +37,7 @@ export default function AdministracionAccesos({client, usuarios, vista, puedeUsu
  const [nuevoNombre,setNuevoNombre]=useState(''), [nuevoGlobal,setNuevoGlobal]=useState(false), [nombrePerfil,setNombrePerfil]=useState(''), [globalPerfil,setGlobalPerfil]=useState(false), [activoPerfil,setActivoPerfil]=useState(true);
  async function cargar() {
   setError('');
-  const requests = [client.from('perfiles_acceso').select('id,nombre,activo,alcance_global').order('nombre'),client.from('areas').select('id,nombre,activa').order('nombre'),client.from('perfil_permisos').select('perfil_id,recurso,accion'),client.from('usuario_acceso_area').select('usuario_id,area_id,consultar,registrar')];
+  const requests = [client.from('perfiles_acceso').select('id,nombre,activo,alcance_global').order('nombre'),client.from('areas').select('id,nombre,activa').eq('eliminado',false).order('nombre'),client.from('perfil_permisos').select('perfil_id,recurso,accion'),client.from('usuario_acceso_area').select('usuario_id,area_id,consultar,registrar')];
   const results=await Promise.all(requests);
   const failed=results.find(r=>r.error); if(failed?.error){setError(failed.error.message);return;}
   setPerfiles((results[0].data||[]) as Perfil[]);

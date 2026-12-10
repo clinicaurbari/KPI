@@ -7,8 +7,8 @@ export const dynamic='force-dynamic';
 // Columnas y operaciones permitidas explícitamente. Las políticas de PostgreSQL
 // y las funciones de negocio se aplican además a cada petición autenticada.
 const tablas:Record<string,{columnas:string[];insertar?:string[];actualizar?:string[]}>= {
- usuarios:{columnas:['id','nombre','email','rol','perfil_id','activo','contrasena_temporal','created_at','updated_at']},
- areas:{columnas:['id','nombre','codigo','color','descripcion','activa','created_at','updated_at'],insertar:['nombre','codigo','color','descripcion'],actualizar:['activa']},
+ usuarios:{columnas:['eliminado','id','nombre','email','rol','perfil_id','activo','contrasena_temporal','created_at','updated_at']},
+ areas:{columnas:['eliminado','id','nombre','codigo','color','descripcion','activa','created_at','updated_at'],insertar:['nombre','codigo','color','descripcion'],actualizar:['activa']},
  objetivos:{columnas:['id','titulo','descripcion','area_principal_id','responsable_id','prioridad','kpi_meta','meta_valor','meta_unidad','fecha_inicio','fecha_limite','porcentaje_avance','estado','fecha_finalizacion_real','creado_por','validado_por','validado_en','activo','created_at','updated_at'],insertar:['titulo','descripcion','area_principal_id','responsable_id','prioridad','fecha_inicio','fecha_limite','kpi_meta','creado_por'],actualizar:['titulo','descripcion','area_principal_id','responsable_id','prioridad','fecha_inicio','fecha_limite','kpi_meta','activo']},
  v_objetivos_metricas:{columnas:['id','titulo','descripcion','area_principal_id','prioridad','kpi_meta','meta_valor','meta_unidad','fecha_inicio','fecha_limite','porcentaje_avance','estado','fecha_finalizacion_real','creado_por','validado_por','validado_en','activo','created_at','updated_at','area_nombre','area_codigo','area_color','dias_estimados','horas_ejecutadas','dias_transcurridos','ultima_actualizacion','semaforo','desviacion_dias','eficiencia_tiempo_pct']},
  perfiles_acceso:{columnas:['id','nombre','activo','alcance_global']},
