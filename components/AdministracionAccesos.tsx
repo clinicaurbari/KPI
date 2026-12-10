@@ -26,8 +26,8 @@ const entidadesAuditoria:Record<string,string>={usuarios:'Usuario',usuario_acces
 const camposAuditoria:Record<string,string>={nombre:'Nombre',email:'Correo',activo:'Estado',activa:'Estado',perfil_id:'Perfil',usuario_id:'Usuario',area_id:'Área',consultar:'Consultar',registrar:'Registrar',alcance_global:'Acceso a todas las áreas',recurso:'Recurso',accion:'Acción',contrasena_temporal:'Contraseña temporal',codigo:'Código',descripcion:'Descripción',color:'Color'};
 function datosAuditoria(valor:unknown):Record<string,unknown>{return valor!==null&&typeof valor==='object'&&!Array.isArray(valor)?valor as Record<string,unknown>:{};}
 
-export default function AdministracionAccesos({client, usuarios, vista, puedeUsuarios, puedePerfiles, puedeAuditoria, revision, onUpdated}: {
- client: SupabaseClient; usuarios: Usuario[]; vista: 'users'|'profiles'|'audit'; puedeUsuarios: boolean; puedePerfiles: boolean; puedeAuditoria: boolean; revision: number; onUpdated: () => void;
+export default function AdministracionAccesos({client, usuarios, vista, puedeUsuarios, puedePerfiles, puedeAuditoria, revision, onUpdated, usuarioInicial}: {
+ client: SupabaseClient; usuarios: Usuario[]; vista: 'users'|'profiles'|'audit'; puedeUsuarios: boolean; puedePerfiles: boolean; puedeAuditoria: boolean; revision: number; onUpdated: () => void; usuarioInicial?: string;
 }) {
  const [perfiles,setPerfiles]=useState<Perfil[]>([]);
  const [areas,setAreas]=useState<Area[]>([]), [permisos,setPermisos]=useState<Permiso[]>([]);
@@ -45,6 +45,7 @@ export default function AdministracionAccesos({client, usuarios, vista, puedeUsu
   if(puedeAuditoria){const r=await client.from('auditoria_administrativa').select('id,actor_id,entidad,entidad_id,accion,datos_anteriores,datos_nuevos,created_at').order('created_at',{ascending:false}).limit(100); if(r.error)setError(r.error.message); else setAuditoria((r.data||[]) as Auditoria[]);}
  }
  useEffect(()=>{void cargar();},[client,puedeAuditoria,revision]);
+ useEffect(()=>{if(usuarioInicial)setUsuario(usuarioInicial);},[usuarioInicial]);
  async function ejecutar(nombre:string,args:Record<string,unknown>) {setBusy(true);setError('');const {error}=await client.rpc(nombre,args);if(error)setError(error.message);else {await cargar();onUpdated();}setBusy(false);return !error;}
  const seleccionado=usuarios.find(u=>u.id===usuario);
  return <div>
