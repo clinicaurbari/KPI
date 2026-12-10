@@ -66,7 +66,7 @@ export default function Home(){
  if(sessionError){setConexion(navigator.onLine?'error':'sin_conexion');setDataError(sessionError.message);setLoading(false);return;}
  setSession(s);
  if(!s){setProfile(null);setPermisos([]);setAccesos([]);setLoading(false);return;}
- const results=await Promise.all([
+ const cargarConsultas=()=>Promise.all([
   supabase.from('usuarios').select('*').eq('id',s.user.id).single(),
   supabase.from('v_objetivos_metricas').select('*').eq('activo',true).order('fecha_limite'),
   supabase.from('areas').select('*').order('nombre'),
@@ -78,6 +78,8 @@ export default function Home(){
   supabase.from('objetivos').select('id,responsable_id'),
   supabase.from('tareas_objetivo').select('id,objetivo_id,titulo,responsable_id,fecha_limite,estado').order('fecha_limite')
  ]);
+ let results=await cargarConsultas();
+ for(let intento=0;intento<2;intento++){const transitorio=results.some(r=>{const contexto=(r.error as {context?:Response}|null)?.context;return !!r.error&&(!contexto||contexto.status>=500)});if(!transitorio)break;await new Promise(resolve=>setTimeout(resolve,800*(intento+1)));if(version!==loadVersion.current)return;results=await cargarConsultas();}
  if(version!==loadVersion.current)return;
  const responsablesResult=await supabase.from('area_responsables').select('usuario_id,area_id,asignado_hasta');
  if(version!==loadVersion.current)return;
@@ -88,7 +90,7 @@ export default function Home(){
  setTareasDisponible(!migracionPendiente);setTareasResumen((results[9].data||[]) as TareaResumen[]);setConexion('conectado');setDataError('');setProfile(results[0].data as Profile);setObjectives(((results[1].data||[]) as Objective[]).map(o=>({...o,responsable_id:(results[8].data||[]).find((r:{id:string;responsable_id:string|null})=>r.id===o.id)?.responsable_id||null})));setViewObjective(current=>current?(((results[1].data||[]) as Objective[]).map(o=>({...o,responsable_id:(results[8].data||[]).find((r:{id:string;responsable_id:string|null})=>r.id===o.id)?.responsable_id||null})).find(o=>o.id===current.id)||null):null);setAreas((results[2].data||[]) as Area[]);
  setTeam((results[3].data||[]) as TeamMember[]);setPerfiles((results[4].data||[]) as PerfilAcceso[]);setPermisos((results[5].data||[]) as Permiso[]);setAccesos((results[6].data||[]) as Acceso[]);setAreasApoyo((results[7].data||[]) as AreaApoyo[]);setLoading(false);
 }
- useEffect(()=>{void loadData();if(!supabase)return;const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>void loadData(),0)});let refreshing=false;const refresh=()=>{if(refreshing)return;refreshing=true;void loadData().finally(()=>{refreshing=false})};const offline=()=>setConexion('sin_conexion');const online=()=>{setConexion('comprobando');refresh()};const timer=setInterval(refresh,5000);window.addEventListener('focus',refresh);window.addEventListener('offline',offline);window.addEventListener('online',online);document.addEventListener('visibilitychange',refresh);return()=>{loadVersion.current++;subscription.unsubscribe();clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('offline',offline);window.removeEventListener('online',online);document.removeEventListener('visibilitychange',refresh)}},[supabase]);
+ useEffect(()=>{void loadData();if(!supabase)return;const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>void loadData(),0)});let refreshing=false;const refresh=()=>{if(refreshing)return;refreshing=true;void loadData().finally(()=>{refreshing=false})};const offline=()=>setConexion('sin_conexion');const online=()=>{setConexion('comprobando');refresh()};const timer=setInterval(refresh,15000);window.addEventListener('focus',refresh);window.addEventListener('offline',offline);window.addEventListener('online',online);document.addEventListener('visibilitychange',refresh);return()=>{loadVersion.current++;subscription.unsubscribe();clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('offline',offline);window.removeEventListener('online',online);document.removeEventListener('visibilitychange',refresh)}},[supabase]);
  async function signIn(e:React.FormEvent){e.preventDefault();setError('');if(!supabase){setError('Falta configurar Supabase. Revisa el archivo .env.local.');return;}const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message);else await loadData();}
  async function signOut(){loadVersion.current++;await supabase?.auth.signOut();setSession(null);setProfile(null);setPermisos([]);setAccesos([]);setDataError('');setShowCreate(false);setShowPassword(false);}
  async function addArea(e:React.FormEvent){e.preventDefault();if(!supabase)return;const {error}=await supabase.from('areas').insert({nombre:areaName,codigo:areaCode.toUpperCase(),color:areaColor,descripcion:areaDescription});if(error){alert(error.message);return;}setShowArea(false);setAreaName('');setAreaCode('');setAreaDescription('');await loadData();}

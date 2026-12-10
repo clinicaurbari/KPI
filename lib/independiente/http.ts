@@ -10,6 +10,9 @@ export function verificarOrigen(request: NextRequest): boolean {
 }
 export function responderError(error: unknown): NextResponse {
  if (error instanceof AccesoNoAutorizado) return NextResponse.json({error:'Inicia sesión para continuar.'},{status:401});
+ // Registrar únicamente el código técnico para diagnosticar fallos sin datos privados.
+ const codigo=error&&typeof error==='object'&&'code' in error?String(error.code):'SIN_CODIGO';
+ console.error('Fallo de operación independiente:',/^[A-Z0-9_]{1,32}$/i.test(codigo)?codigo:'OTRO');
  // No exponer SQL, conexión ni datos internos en respuestas HTTP.
  return NextResponse.json({error:'No se pudo completar la operación.'},{status:500});
 }
