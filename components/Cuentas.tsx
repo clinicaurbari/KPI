@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import {useDialogos} from './Dialogos';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Perfil={id:string;nombre:string;activo:boolean};
@@ -54,8 +55,9 @@ export function CambiarContrasena({client,onClose,onChanged}:{client:SupabaseCli
 }
 
 export function EditarUsuario({client,usuario,perfiles,puedeEliminar,onClose,onSaved}:{client:SupabaseClient;puedeEliminar:boolean;usuario:{id:string;nombre:string;email:string;perfil_id:string;activo:boolean};perfiles:Perfil[];onClose:()=>void;onSaved:()=>void}){
+ const {confirmar}=useDialogos();
  const [nombre,setNombre]=useState(usuario.nombre),[email,setEmail]=useState(usuario.email),[perfil,setPerfil]=useState(usuario.perfil_id),[activo,setActivo]=useState(usuario.activo),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- async function eliminar(){if(busy||!window.confirm('¿Eliminar este usuario de los listados? Su historial se conservará.'))return;setBusy(true);setError('');const r=await client.rpc('eliminar_usuario_independiente',{p_usuario:usuario.id});setBusy(false);if(r.error){setError('No se pudo eliminar. Revisa si tiene objetivos o tareas activas asignadas.');return;}onSaved();onClose();}
+ async function eliminar(){if(busy)return;if(!await confirmar({titulo:'Eliminar usuario',mensaje:`¿Deseas eliminar a ${usuario.nombre} de los listados? Se conservará su historial.`,confirmar:'Eliminar usuario',riesgo:true}))return;setBusy(true);setError('');const r=await client.rpc('eliminar_usuario_independiente',{p_usuario:usuario.id});setBusy(false);if(r.error){setError('No se pudo eliminar. Revisa si tiene objetivos o tareas activas asignadas.');return;}onSaved();onClose();}
  async function guardar(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError('');const r=await client.rpc('editar_usuario_independiente',{p_usuario:usuario.id,p_nombre:nombre,p_email:email,p_perfil:perfil,p_activo:activo});setBusy(false);if(r.error){setError(r.error.message);return;}onSaved();onClose();}
  return <div className="modal-backdrop"><form className="modal form-modal" role="dialog" aria-modal="true" aria-label="Editar usuario" onSubmit={guardar}><div className="modal-head"><h3>Editar usuario</h3><button type="button" className="icon-btn modal-close" aria-label="Cerrar" onClick={onClose}>×</button></div><label>Nombre completo<input required maxLength={200} value={nombre} onChange={e=>setNombre(e.target.value)}/></label><label>Correo electrónico<input type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Perfil<select required value={perfil} onChange={e=>setPerfil(e.target.value)}>{perfiles.filter(p=>p.activo||p.id===perfil).map(p=><option key={p.id} value={p.id}>{p.nombre}{p.activo?'':' (inactivo)'}</option>)}</select></label><label>Estado<select value={activo?'activo':'inactivo'} onChange={e=>setActivo(e.target.value==='activo')}><option value="activo">Activo</option><option value="inactivo">Deshabilitado</option></select></label><p>Los permisos por área se administran en la sección de accesos.</p>{error&&<div className="error-msg" role="alert">{error}</div>}<div className="modal-actions">{puedeEliminar&&<button type="button" className="secondary" disabled={busy} onClick={()=>void eliminar()}>Eliminar usuario</button>}<button type="button" className="secondary" onClick={onClose}>Cancelar</button><button className="primary" disabled={busy}>{busy?'Guardando…':'Guardar cambios'}</button></div></form></div>;
 }
