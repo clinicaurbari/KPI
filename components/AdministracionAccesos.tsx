@@ -12,6 +12,7 @@ type Auditoria = { id: string; actor_id: string | null; entidad: string; entidad
 const permisosDisponibles: [string, string, string][] = [
  ['objetivos','consultar','Consultar objetivos'], ['objetivos','crear','Crear objetivos'],
  ['objetivos','editar','Editar objetivos'], ['objetivos','retirar','Retirar objetivos'],
+ ['objetivos','administrar','Ver objetivos retirados y todas las tareas de las ?reas autorizadas'],
  ['objetivos','validar','Validar objetivos'], ['objetivos','reabrir','Reabrir objetivos'],
  ['avances','consultar','Consultar avances'], ['avances','registrar','Registrar avances'],
  ['actas','consultar','Consultar actas'], ['actas','crear','Generar actas'],
