@@ -17,6 +17,8 @@ const operaciones:Record<string,Operacion>={
  editar_usuario_independiente:{sql:'select public.editar_usuario_independiente($1,$2,$3,$4,$5) as valor',campos:{p_usuario:uuidValido,p_nombre:texto(200),p_email:texto(254),p_perfil:uuidValido,p_activo:booleano}},
  eliminar_area_independiente:{sql:'select public.eliminar_area_independiente($1) as valor',campos:{p_area:uuidValido}},
  eliminar_usuario_independiente:{sql:'select public.eliminar_usuario_independiente($1) as valor',campos:{p_usuario:uuidValido}},
+ eliminar_tarea_independiente:{sql:'select public.eliminar_tarea_independiente($1) as valor',campos:{p_tarea:uuidValido}},
+ eliminar_tarea_objetivo:{sql:'select public.eliminar_tarea_objetivo($1) as valor',campos:{p_tarea:uuidValido}},
  tiene_permiso:{sql:'select public.tiene_permiso($1,$2) as valor',campos:{p_recurso:texto(40),p_accion:texto(40)}},
  responsables_area:{sql:'select * from public.responsables_area($1)',campos:{p_area:uuidValido},lista:true},
  historial_objetivo:{sql:'select * from public.historial_objetivo($1)',campos:{p_objetivo:uuidValido},lista:true},

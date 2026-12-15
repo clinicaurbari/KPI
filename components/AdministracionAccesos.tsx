@@ -11,7 +11,7 @@ type Acceso = { usuario_id: string; area_id: string; consultar: boolean; registr
 type Auditoria = { id: string; actor_id: string | null; entidad: string; entidad_id: string; accion: string; datos_anteriores: unknown; datos_nuevos: unknown; created_at: string };
 const permisosDisponibles: [string, string, string][] = [
  ['objetivos','consultar','Consultar objetivos'], ['objetivos','crear','Crear objetivos'],
- ['objetivos','editar','Editar objetivos'], ['objetivos','retirar','Retirar objetivos'],
+ ['objetivos','editar','Editar objetivos'], ['objetivos','retirar','Retirar objetivos'], ['objetivos','eliminar','Eliminar tareas'],
  ['objetivos','administrar','Ver objetivos retirados y todas las tareas de las ?reas autorizadas'],
  ['objetivos','validar','Validar objetivos'], ['objetivos','reabrir','Reabrir objetivos'],
  ['avances','consultar','Consultar avances'], ['avances','registrar','Registrar avances'],
@@ -23,7 +23,7 @@ const permisosDisponibles: [string, string, string][] = [
 ];
 
 const accionesAuditoria:Record<string,string>={INSERT:'Creación',UPDATE:'Actualización',DELETE:'Eliminación',CREAR_CUENTA:'Cuenta creada',RESTABLECIMIENTO_SOLICITADO:'Restablecimiento solicitado',RESTABLECIMIENTO_COMPLETADO:'Contraseña restablecida',RESTABLECIMIENTO_FALLIDO:'Restablecimiento fallido'};
-const entidadesAuditoria:Record<string,string>={usuarios:'Usuario',usuario_acceso_area:'Acceso por área',perfiles_acceso:'Perfil',perfil_permisos:'Permiso de perfil',areas:'Área',area_responsables:'Responsable de área',objetivos:'Objetivo',actas:'Acta'};
+const entidadesAuditoria:Record<string,string>={usuarios:'Usuario',usuario_acceso_area:'Acceso por área',perfiles_acceso:'Perfil',perfil_permisos:'Permiso de perfil',areas:'Área',area_responsables:'Responsable de área',objetivos:'Objetivo',tareas_objetivo:'Tarea de objetivo',tareas_independientes:'Tarea independiente',actas:'Acta'};
 const camposAuditoria:Record<string,string>={nombre:'Nombre',email:'Correo',activo:'Estado',activa:'Estado',perfil_id:'Perfil',usuario_id:'Usuario',area_id:'Área',consultar:'Consultar',registrar:'Registrar',alcance_global:'Acceso a todas las áreas',recurso:'Recurso',accion:'Acción',contrasena_temporal:'Contraseña temporal',codigo:'Código',descripcion:'Descripción',color:'Color'};
 function datosAuditoria(valor:unknown):Record<string,unknown>{return valor!==null&&typeof valor==='object'&&!Array.isArray(valor)?valor as Record<string,unknown>:{};}
 

@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {clienteIndependiente} from '@/lib/independiente/cliente';
+import {useDialogos} from '@/components/Dialogos';
 
 type Area={id:string;nombre:string};
 type Usuario={id:string;nombre:string};
@@ -30,7 +31,8 @@ function useResponsables(areaId:string){
  return {lista,cargando,error};
 }
 
-export default function PlanificacionIndependiente({areas,usuarios,objetivos,puedeCrear,puedeRegistrar,usuarioActual}:{areas:Area[];usuarios:Usuario[];objetivos:Objetivo[];puedeCrear:boolean;puedeRegistrar:boolean;usuarioActual:string}){
+export default function PlanificacionIndependiente({areas,usuarios,objetivos,puedeCrear,puedeRegistrar,puedeEliminar,puedeEliminarArea,usuarioActual}:{areas:Area[];usuarios:Usuario[];objetivos:Objetivo[];puedeCrear:boolean;puedeRegistrar:boolean;puedeEliminar:boolean;puedeEliminarArea:(areaId:string)=>boolean;usuarioActual:string}){
+ const {confirmar}=useDialogos();
  const [seccion,setSeccion]=useState<'tareas'|'indicadores'>('tareas');
  const [areaKpi,setAreaKpi]=useState(''),[responsableKpi,setResponsableKpi]=useState('');
  const [datos,setDatos]=useState<Datos>({tareas:[],indicadores:[],mediciones:[]});
@@ -42,9 +44,10 @@ export default function PlanificacionIndependiente({areas,usuarios,objetivos,pue
  async function cargar(){try{const r=await fetch('/api/independiente/planificacion',{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'No se pudo cargar la planificación.');setDatos(j.data);setError('');}catch(e){setError(e instanceof Error?e.message:'No se pudo conectar.');}}
  useEffect(()=>{void cargar();},[]);
  async function enviar(body:Record<string,unknown>){setBusy(true);try{const r=await fetch('/api/independiente/planificacion',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||'No se pudo guardar.');await cargar();return true;}catch(e){setError(e instanceof Error?e.message:'No se pudo guardar.');return false;}finally{setBusy(false);}}
+ async function eliminar(t:Tarea){if(busy||!puedeEliminar)return;if(!await confirmar({titulo:'Eliminar tarea',mensaje:`¿Eliminar definitivamente «${t.titulo}»? Sus datos quedarán registrados en la bitácora.`,confirmar:'Eliminar',riesgo:true}))return;setBusy(true);const r=await clienteIndependiente().rpc('eliminar_tarea_independiente',{p_tarea:t.id});if(r.error)setError('No se pudo eliminar la tarea. Revisa tus permisos y acceso al área.');else await cargar();setBusy(false);}
  const nombreArea=(id:string)=>areas.find(a=>a.id===id)?.nombre||'Área';
  const nombreUsuario=(id:string)=>usuarios.find(u=>u.id===id)?.nombre||'Responsable';
- function listaTareas(tareas:Tarea[],vacio:string){if(!tareas.length)return <p className="plan-empty">{vacio}</p>;return <div className="table-scroll"><table><thead><tr><th>TAREA / ÁREA</th><th>DESCRIPCIÓN</th><th>RESPONSABLE</th><th>FECHA LÍMITE</th><th>ESTADO</th></tr></thead><tbody>{tareas.map(t=><tr key={t.id}><td><b className="objective-title">{t.titulo}</b><small className="table-sub">{nombreArea(t.area_id)}</small></td><td style={{whiteSpace:'normal',minWidth:160,maxWidth:260,overflowWrap:'anywhere',lineHeight:1.5}}>{t.descripcion||'—'}</td><td>{nombreUsuario(t.responsable_id)}</td><td>{new Date(t.fecha_limite+'T12:00:00').toLocaleDateString('es-BO')}</td><td><select aria-label={'Estado de '+t.titulo} value={t.estado} disabled={busy||!puedeRegistrar} onChange={e=>void enviar({accion:'estado_tarea',id:t.id,estado:e.target.value})}><option value="pendiente">Pendiente</option><option value="en_proceso">En proceso</option><option value="bloqueada">Bloqueada</option><option value="completada">Completada</option></select></td></tr>)}</tbody></table></div>;}
+ function listaTareas(tareas:Tarea[],vacio:string){if(!tareas.length)return <p className="plan-empty">{vacio}</p>;return <div className="table-scroll"><table><thead><tr><th>TAREA / ÁREA</th><th>DESCRIPCIÓN</th><th>RESPONSABLE</th><th>FECHA LÍMITE</th><th>ESTADO</th>{puedeEliminar&&<th>ACCIÓN</th>}</tr></thead><tbody>{tareas.map(t=><tr key={t.id}><td><b className="objective-title">{t.titulo}</b><small className="table-sub">{nombreArea(t.area_id)}</small></td><td style={{whiteSpace:'normal',minWidth:160,maxWidth:260,overflowWrap:'anywhere',lineHeight:1.5}}>{t.descripcion||'—'}</td><td>{nombreUsuario(t.responsable_id)}</td><td>{new Date(t.fecha_limite+'T12:00:00').toLocaleDateString('es-BO')}</td><td><select aria-label={'Estado de '+t.titulo} value={t.estado} disabled={busy||!puedeRegistrar} onChange={e=>void enviar({accion:'estado_tarea',id:t.id,estado:e.target.value})}><option value="pendiente">Pendiente</option><option value="en_proceso">En proceso</option><option value="bloqueada">Bloqueada</option><option value="completada">Completada</option></select></td>{puedeEliminar&&<td>{puedeEliminarArea(t.area_id)&&<button type="button" className="table-action" disabled={busy} onClick={()=>void eliminar(t)}>Eliminar</button>}</td>}</tr>)}</tbody></table></div>;}
  function resultado(m:Medicion){const v=Number(m.valor),t=Number(m.meta_aplicada);switch(m.comparacion_aplicada){case 'menor':return v<t;case 'menor_igual':return v<=t;case 'mayor':return v>t;case 'mayor_igual':return v>=t;default:return v===t;}}
  return <section className="panel objective-panel"><div className="panel-head"><div><h3>Tareas independientes</h3><p>Actividades sin objetivo asociado.</p></div></div>
  {error&&<div className="error-msg" role="alert">{error}</div>}
