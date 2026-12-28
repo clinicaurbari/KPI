@@ -13,6 +13,9 @@ INSERT INTO public.tipos_metrica VALUES
  ('tareas','Tareas realizadas',null,null,4);
 REVOKE ALL ON public.tipos_metrica FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON public.tipos_metrica TO authenticated;
+ALTER TABLE public.tipos_metrica ENABLE ROW LEVEL SECURITY;
+CREATE POLICY lectura_tipos_metrica ON public.tipos_metrica
+ FOR SELECT TO authenticated USING (true);
 ALTER TABLE public.objetivos
  ADD COLUMN tipo_metrica text NOT NULL DEFAULT 'manual' REFERENCES public.tipos_metrica(codigo),
  ADD COLUMN valor_actual numeric;
