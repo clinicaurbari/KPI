@@ -25,6 +25,11 @@ const operaciones:Record<string,Operacion>={
  historial_tareas_objetivo:{sql:'select * from public.historial_tareas_objetivo($1)',campos:{p_objetivo:uuidValido},lista:true},
  validar_objetivo:{sql:'select public.validar_objetivo($1) as valor',campos:{p_objetivo:uuidValido}},
  reabrir_objetivo:{sql:'select public.reabrir_objetivo($1) as valor',campos:{p_objetivo:uuidValido}},
+ registrar_medicion:{
+  sql:'select public.registrar_medicion($1,$2,$3,$4,$5,$6,$7,$8,$9) as valor',
+  campos:{p_objetivo:uuidValido,p_tipo:texto(40),p_valor:numero,p_horas:numero,p_comentario:texto(10000),
+   p_causa_raiz:opcional(texto(10000)),p_plan_accion:opcional(texto(10000)),p_evidencia_url:opcional(texto(2000)),p_estado:modo}
+ },
  registrar_avance:{sql:'select public.registrar_avance($1,$2,$3,$4,$5,$6,$7,$8) as valor',campos:{p_objetivo:uuidValido,p_porcentaje:numero,p_horas:numero,p_comentario:texto(10000),p_causa_raiz:opcional(texto(10000)),p_plan_accion:opcional(texto(10000)),p_evidencia_url:opcional(texto(2000)),p_estado:modo}},
  cambiar_perfil_usuario:{sql:'select public.cambiar_perfil_usuario($1,$2,$3) as valor',campos:{p_usuario:uuidValido,p_perfil:uuidValido,p_activo:booleano}},
  definir_acceso_area:{sql:'select public.definir_acceso_area($1,$2,$3,$4) as valor',campos:{p_usuario:uuidValido,p_area:uuidValido,p_consultar:booleano,p_registrar:booleano}},
